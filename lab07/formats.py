@@ -38,7 +38,7 @@ def parse_value(value):
             pass
 
         try:
-            num = float(value)
+            num = float(value.replace(',', '.', 1))
             if math.isfinite(num):
                 return num
         except ValueError:
