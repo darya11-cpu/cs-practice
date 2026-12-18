@@ -39,8 +39,23 @@ def parse_settings(lines):
 
         if line.startswith('- ') or line == '-':
             value = line[1:].strip()
+
+            if value.lower() == 'true' or value.lower() == 'yes':
+                value = True
+            elif value.lower() == 'false' or value.lower() == 'no':
+                value = False
+            else:
+                try:
+                    value = int(value)
+                except ValueError:
+                    try:
+                        value = float(value)
+                    except ValueError:
+                        pass
+
             if key in settings and isinstance(settings[key], list):
-                settings[key].append(parse_value(value))
+                settings[key].append(value)
+
         elif ':' in line:
             parts = line.split(':', 1)
             key = parts[0].strip()
@@ -49,7 +64,20 @@ def parse_settings(lines):
             if value == '':
                 settings[key] = []
             else:
-                settings[key] = parse_value(value)
+                if value.lower() == 'true' or value.lower() == 'yes':
+                    value = True
+                elif value.lower() == 'false' or value.lower() == 'no':
+                    value = False
+                else:
+                    try:
+                        value = int(value)
+                    except ValueError:
+                        try:
+                            value = float(value)
+                        except ValueError:
+                            pass
+
+                settings[key] = value
 
     return settings
 
