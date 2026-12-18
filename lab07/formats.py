@@ -22,27 +22,26 @@ def csv_to_records(text: str) -> list:
     return records
 
 
-def parse_value(value):
+def parse_value(value: str):
     value = value.strip()
     low = value.lower()
 
     if low in ('true', 'yes'):
         return True
-
     if low in ('false', 'no'):
         return False
-    if '_' not in value:
-        try:
-            return int(value)
-        except ValueError:
-            pass
 
-        try:
-            num = float(value.replace(',', '.', 1))
-            if math.isfinite(num):
-                return num
-        except ValueError:
-            pass
+    # Целое число (только необязательный знак и цифры)
+    s = value[1:] if value.startswith(('+', '-')) else value
+    if s.isdigit():
+        return int(value)
+
+    # Дробное число с точкой (без запятых, экспонент '1e5', 'inf', 'nan')
+    if '.' in s and s.count('.') == 1:
+        left, right = s.split('.')
+        if (left.isdigit() or right.isdigit()) and (not left or left.isdigit()) and (not right or right.isdigit()):
+            return float(value)
+
     return value
 
 
@@ -52,26 +51,23 @@ def parse_settings(lines: list) -> dict:
 
     for line in lines:
         line = line.split('#', 1)[0].strip()
-
         if not line:
             continue
 
-        if line.startswith('-'):
+        if line.startswith('- ') or line == '-':
             if key is not None and isinstance(settings.get(key), list):
                 settings[key].append(parse_value(line[1:].strip()))
-
         elif ':' in line:
             name, value = line.split(':', 1)
-
             key = name.strip()
             value = value.strip()
-
             if value == '':
                 settings[key] = []
             else:
                 settings[key] = parse_value(value)
 
     return settings
+
 
 
 def merge_by_key(rows: list, extra: dict, key: str = 'id') -> list:
