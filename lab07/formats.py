@@ -56,7 +56,7 @@ def parse_settings(lines: list) -> dict:
         if not line:
             continue
 
-        if line.startswith('- ') or line == '-':
+        if line.startswith('-'):
             if key is not None and isinstance(settings.get(key), list):
                 settings[key].append(parse_value(line[1:].strip()))
 
