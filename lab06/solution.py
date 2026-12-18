@@ -3,7 +3,8 @@ def count_by_extension(paths):
 
     for path in paths:
         filename = path.rsplit('/', 1)[-1]
-        if '.' in path:
+        dot_index = filename.rfind('.')
+        if dot_index > 0:
             extension = filename.split('.')[-1].lower()
         else:
             extension = ""
