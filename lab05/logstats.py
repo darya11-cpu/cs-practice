@@ -23,7 +23,7 @@ def count_levels(lines):
             counts[level] = counts.get(level, 0) + 1
         except ValueError:
             counts["BROKEN"] = counts.get("BROKEN", 0) + 1
-        return counts
+    return counts
 
 def top_errors(lines, n):
     error_counts = {}
