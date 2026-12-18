@@ -1,21 +1,24 @@
 import json
 
 
-def csv_to_records(text):
+def csv_to_records(text: str) -> list:
     if text.strip() == '':
         return []
 
-    lines = [line for line in text.strip().splitlines() if line.strip() != '']
+    lines = [line for line in text.splitlines() if line.strip()]
+
     names = [name.strip() for name in lines[0].split(',')]
+
     records = []
 
     for line in lines[1:]:
-        values = line.split(',')
+        values = [value.strip() for value in line.split(',')]
+
         record = {}
 
         for i in range(len(names)):
             if i < len(values):
-                record[names[i]] = values[i].strip()
+                record[names[i]] = values[i]
             else:
                 record[names[i]] = ''
 
@@ -24,41 +27,25 @@ def csv_to_records(text):
     return records
 
 
-def parse_value(value):
-    value = value.strip()
-
-    if value.lower() in ('true', 'yes'):
-        return True
-    elif value.lower() in ('false', 'no'):
-        return False
-
-    try:
-        return int(value)
-    except ValueError:
-        try:
-            return float(value.replace(',', '.'))
-        except ValueError:
-            return value
-
-
-def parse_settings(lines):
+def parse_settings(lines: list) -> dict:
     settings = {}
     key = ''
 
     for line in lines:
-        line = line.split('#')[0].strip()
+        line = line.split('#', 1)[0].strip()
 
         if line == '':
             continue
 
-        if line.startswith('- ') or line == '-':
-            value = parse_value(line[1:].strip())
+        if line.startswith('-'):
+            value = line[1:].strip()
 
-            if key in settings and isinstance(settings[key], list):
-                settings[key].append(value)
+            if key and isinstance(settings.get(key), list):
+                settings[key].append(parse_value(value))
 
         elif ':' in line:
             parts = line.split(':', 1)
+
             key = parts[0].strip()
             value = parts[1].strip()
 
@@ -70,24 +57,46 @@ def parse_settings(lines):
     return settings
 
 
-def merge_by_key(rows, extra, key='id'):
+def parse_value(value):
+    value = value.strip()
+
+    if value.lower() in ('true', 'yes'):
+        return True
+
+    if value.lower() in ('false', 'no'):
+        return False
+
+    try:
+        return int(value)
+    except ValueError:
+        pass
+
+    try:
+        return float(value)
+    except ValueError:
+        return value
+
+
+def merge_by_key(rows: list, extra: dict, key: str = 'id') -> list:
     result = []
 
     for row in rows:
         new_row = row.copy()
 
-        if key in row:
-            value = row[key]
-
-            if value in extra:
-                for name in extra[value]:
-                    if name not in new_row:
-                        new_row[name] = extra[value][name]
+        if key in row and row[key] in extra:
+            for name, value in extra[row[key]].items():
+                if name not in new_row:
+                    new_row[name] = value
 
         result.append(new_row)
 
     return result
 
 
-def records_to_json(records):
-    return json.dumps(records, ensure_ascii=False, indent=2, sort_keys=True)
+def records_to_json(records: list) -> str:
+    return json.dumps(
+        records,
+        ensure_ascii=False,
+        indent=2,
+        sort_keys=True
+    )
