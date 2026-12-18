@@ -24,22 +24,24 @@ def csv_to_records(text: str) -> list:
 
 def parse_value(value):
     value = value.strip()
+    low = value.lower()
 
-    if value.lower() in ('true', 'yes'):
+    if low in ('true', 'yes'):
         return True
 
-    if value.lower() in ('false', 'no'):
+    if low in ('false', 'no'):
         return False
+    if '_' not in value:
+        try:
+            return int(value)
+        except ValueError:
+            pass
 
-    try:
-        return int(value)
-    except ValueError:
-        pass
-
-    try:
-        return float(value.replace(',', '.', 1))
-    except ValueError:
-        return value
+        try:
+            return float(value)
+        except ValueError:
+            pass
+    return value
 
 
 def parse_settings(lines: list) -> dict:
@@ -52,7 +54,7 @@ def parse_settings(lines: list) -> dict:
         if not line:
             continue
 
-        if line.startswith('- ') or line == '-':
+        if line.startswith('- '):
             if key is not None and isinstance(settings.get(key), list):
                 settings[key].append(parse_value(line[1:].strip()))
 
