@@ -48,11 +48,9 @@ def parse_settings(lines: list) -> dict:
     key = None
 
     for line in lines:
-        s = line.strip()
-        if not s or s.startswith('#'):
+        s = line.split('#', 1)[0].strip()
+        if not s:
             continue
-        if ' #' in s or '\t#' in s:
-            s = s.split('#', 1)[0].strip()
 
         if s.startswith('-'):
             if key is not None and isinstance(settings.get(key), list):
