@@ -1,12 +1,11 @@
 import json
-import math
+
 
 def csv_to_records(text: str) -> list:
     if not text.strip():
         return []
 
     lines = [line for line in text.splitlines() if line.strip()]
-
     names = [name.strip() for name in lines[0].split(',')]
     records = []
 
@@ -20,9 +19,6 @@ def csv_to_records(text: str) -> list:
         records.append(record)
 
     return records
-
-
-import json
 
 
 def parse_value(value: str):
@@ -52,15 +48,17 @@ def parse_settings(lines: list) -> dict:
     key = None
 
     for line in lines:
-        line = line.split('#', 1)[0].strip()
-        if not line:
+        s = line.strip()
+        if not s or s.startswith('#'):
             continue
+        if ' #' in s or '\t#' in s:
+            s = s.split('#', 1)[0].strip()
 
-        if line.startswith('-'):
+        if s.startswith('-'):
             if key is not None and isinstance(settings.get(key), list):
-                settings[key].append(parse_value(line[1:].strip()))
-        elif ':' in line:
-            name, value = line.split(':', 1)
+                settings[key].append(parse_value(s[1:].strip()))
+        elif ':' in s:
+            name, value = s.split(':', 1)
             key = name.strip()
             value = value.strip()
             if value == '':
@@ -71,13 +69,11 @@ def parse_settings(lines: list) -> dict:
     return settings
 
 
-
 def merge_by_key(rows: list, extra: dict, key: str = 'id') -> list:
     result = []
 
     for row in rows:
         new_row = row.copy()
-
         identifier = row.get(key)
 
         if identifier in extra:
