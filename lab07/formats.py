@@ -22,6 +22,9 @@ def csv_to_records(text: str) -> list:
     return records
 
 
+import json
+
+
 def parse_value(value: str):
     value = value.strip()
     low = value.lower()
@@ -31,16 +34,15 @@ def parse_value(value: str):
     if low in ('false', 'no'):
         return False
 
-    # Целое число (только необязательный знак и цифры)
-    s = value[1:] if value.startswith(('+', '-')) else value
-    if s.isdigit():
+    try:
         return int(value)
+    except ValueError:
+        pass
 
-    # Дробное число с точкой (без запятых, экспонент '1e5', 'inf', 'nan')
-    if '.' in s and s.count('.') == 1:
-        left, right = s.split('.')
-        if (left.isdigit() or right.isdigit()) and (not left or left.isdigit()) and (not right or right.isdigit()):
-            return float(value)
+    try:
+        return float(value)
+    except ValueError:
+        pass
 
     return value
 
