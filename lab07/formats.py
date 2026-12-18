@@ -37,7 +37,7 @@ def parse_value(value):
         pass
 
     try:
-        return float(value)
+        return float(value.replace(',', '.', 1))
     except ValueError:
         return value
 
