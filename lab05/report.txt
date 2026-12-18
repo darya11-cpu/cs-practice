@@ -1,10 +1,6 @@
 Отчёт по журналу
 
-BROKEN: 2
-DEBUG: 4
-ERROR: 7
-INFO: 11
-WARNING: 5
+INFO: 1
 
 Частые ошибки:
 - Не удалось открыть файл data.csv — 4
