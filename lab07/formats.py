@@ -5,7 +5,7 @@ def csv_to_records(text):
     if text.strip() == '':
         return []
 
-    lines = text.strip().split('\n')
+    lines = [line for line in text.strip().splitlines() if line.strip() != '']
     names = lines[0].split(',')
     records = []
 
@@ -17,7 +17,10 @@ def csv_to_records(text):
         record = {}
 
         for i in range(len(names)):
-            record[names[i]] = values[i].strip()
+            if i < len(values):
+                record[names[i]] = values[i].strip()
+            else:
+                record[names[i]] = ''
 
         records.append(record)
 
@@ -34,24 +37,11 @@ def parse_settings(lines):
         if line == '':
             continue
 
-        if line.startswith('- '):
-            value = line[2:].strip()
-
-            if value.isdigit():
-                value = int(value)
-            elif value.lower() == 'true' or value.lower() == 'yes':
-                value = True
-            elif value.lower() == 'false' or value.lower() == 'no':
-                value = False
-            else:
-                try:
-                    value = float(value.replace(',', '.'))
-                except ValueError:
-                    pass
-
-            settings[key].append(value)
-
-        else:
+        if line.startswith('- ') or line == '-':
+            value = line[1:].strip()
+            if key in settings and isinstance(settings[key], list):
+                settings[key].append(parse_value(value))
+        elif ':' in line:
             parts = line.split(':', 1)
             key = parts[0].strip()
             value = parts[1].strip()
@@ -59,19 +49,7 @@ def parse_settings(lines):
             if value == '':
                 settings[key] = []
             else:
-                if value.isdigit():
-                    value = int(value)
-                elif value.lower() == 'true' or value.lower() == 'yes':
-                    value = True
-                elif value.lower() == 'false' or value.lower() == 'no':
-                    value = False
-                else:
-                    try:
-                        value = float(value.replace(',', '.'))
-                    except ValueError:
-                        pass
-
-                settings[key] = value
+                settings[key] = parse_value(value)
 
     return settings
 
