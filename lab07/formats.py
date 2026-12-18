@@ -66,6 +66,12 @@ def parse_value(value):
     if value.lower() in ('false', 'no'):
         return False
 
+    if ',' in value:
+        try:
+            return float(value.replace(',', '.'))
+        except ValueError:
+            return value
+
     try:
         return int(value)
     except ValueError:
@@ -100,3 +106,6 @@ def records_to_json(records: list) -> str:
         indent=2,
         sort_keys=True
     )
+
+
+print(parse_settings(["rate: 3,5 # c запятой"]))
