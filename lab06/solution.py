@@ -46,13 +46,10 @@ def human_size(n_bytes):
         return f'{size:.1f} {units[i]}'
     
 
-if __name__ == '__main__':
-    paths = ["docs/report.PDF", "notes.txt", "docs/img/logo.png", "Makefile"]
+print(count_by_extension(paths))   # {"pdf": 1, "txt": 1, "png": 1, "": 1}
 
-    print(count_by_extension(paths))   # {"pdf": 1, "txt": 1, "png": 1, "": 1}
+print(deepest_path(paths))         # "docs/img/logo.png"
 
-    print(deepest_path(paths))         # "docs/img/logo.png"
-
-    print(human_size(900))             # "900 Б"
-    print(human_size(1536))            # "1.5 КБ"
-    print(human_size(5 * 1024 * 1024)) # "5.0 МБ"
+print(human_size(900))             # "900 Б"
+print(human_size(1536))            # "1.5 КБ"
+print(human_size(5 * 1024 * 1024)) # "5.0 МБ"
