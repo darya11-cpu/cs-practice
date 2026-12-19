@@ -1,93 +1,95 @@
 import json
-
-
-def csv_to_records(text: str) -> list:
-    if not text.strip():
+ 
+def csv_to_records(text):
+    if text.strip() == '':
         return []
-
-    lines = [line for line in text.splitlines() if line.strip()]
-    names = [name.strip() for name in lines[0].split(',')]
+ 
+    lines = text.strip().split('\n')
+    names = lines[0].split(',')
     records = []
-
+ 
+    for i in range(len(names)):
+        names[i] = names[i].strip()
+ 
     for line in lines[1:]:
-        values = [value.strip() for value in line.split(',')]
+        values = line.split(',')
         record = {}
-
-        for i, name in enumerate(names):
-            record[name] = values[i] if i < len(values) else ''
-
+ 
+        for i in range(len(names)):
+            record[names[i]] = values[i].strip()
+ 
         records.append(record)
-
+ 
     return records
-
-
-def parse_value(value: str):
-    value = value.strip()
-    low = value.lower()
-
-    if low in ('true', 'yes'):
-        return True
-    if low in ('false', 'no'):
-        return False
-
-    try:
-        return int(value)
-    except ValueError:
-        pass
-
-    try:
-        return float(value)
-    except ValueError:
-        pass
-
-    return value
-
-
-def parse_settings(lines: list) -> dict:
+ 
+def parse_settings(lines):
     settings = {}
-    key = None
-
+    key = ''
+ 
     for line in lines:
-        s = line.split('#', 1)[0].strip()
-        if not s:
+        line = line.split('#')[0].strip()
+ 
+        if line == '':
             continue
-
-        if s.startswith('-'):
-            if key is not None and isinstance(settings.get(key), list):
-                settings[key].append(parse_value(s[1:].strip()))
-        elif ':' in s:
-            name, value = s.split(':', 1)
-            key = name.strip()
-            value = value.strip()
+ 
+        if line.startswith('- '):
+            value = line[2:].strip()
+ 
+            if value.isdigit():
+                value = int(value)
+            elif value.lower() == 'true' or value.lower() == 'yes':
+                value = True
+            elif value.lower() == 'false' or value.lower() == 'no':
+                value = False
+            else:
+                try:
+                    value = float(value.replace(',', '.'))
+                except ValueError:
+                    pass
+ 
+            settings[key].append(value)
+ 
+        else:
+            parts = line.split(':', 1)
+            key = parts[0].strip()
+            value = parts[1].strip()
+ 
             if value == '':
                 settings[key] = []
             else:
-                settings[key] = parse_value(value)
-
+                if value.isdigit():
+                    value = int(value)
+                elif value.lower() == 'true' or value.lower() == 'yes':
+                    value = True
+                elif value.lower() == 'false' or value.lower() == 'no':
+                    value = False
+                else:
+                    try:
+                        value = float(value.replace(',', '.'))
+                    except ValueError:
+                        pass
+ 
+                settings[key] = value
+ 
     return settings
-
-
-def merge_by_key(rows: list, extra: dict, key: str = 'id') -> list:
+ 
+def merge_by_key(rows, extra, key='id'):
     result = []
-
+ 
     for row in rows:
         new_row = row.copy()
-        identifier = row.get(key)
-
-        if identifier in extra:
-            for name, value in extra[identifier].items():
-                if name not in new_row:
-                    new_row[name] = value
-
+ 
+        if key in row:
+            value = row[key]
+ 
+            if value in extra:
+                for name in extra[value]:
+                    if name not in new_row:
+                        new_row[name] = extra[value][name]
+ 
         result.append(new_row)
-
+ 
     return result
 
-
-def records_to_json(records: list) -> str:
-    return json.dumps(
-        records,
-        ensure_ascii=False,
-        indent=2,
-        sort_keys=True
-    )
+def records_to_json(records):
+    return json.dumps(records, ensure_ascii=False, indent=2, sort_keys=True)
