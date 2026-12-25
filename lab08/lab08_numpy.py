@@ -1,46 +1,23 @@
 import numpy as np
 
-def reshape_rows(values, width):
-    values = np.array(values, dtype=float)
-    padding = (width - values.size % width) % width
 
-    if padding > 0:
-        values = np.append(values, [0.0] * padding)
+# Задание 1. Создание векторов и матриц
 
-    values = values.reshape(-1, width)
-    return values
-
-
-def block(matrix, rows, columns):
-    matrix = np.array(matrix, dtype=float)
-    res = matrix[np.ix_(rows, columns)]
-    return res
-
-
-def column_means(matrix):
-    matrix = np.array(matrix, dtype=float)
-    return np.mean(matrix, axis=0)
-
-
-matrix = [
-    [1, 2, 3],
-    [4, 5, 6],
-    [7, 8, 9],
-    [10, 11, 12]
-]
-
-rows = [0, 2]
-columns = [1, 2]
-
-values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-width = 3
+hours = np.arange(0, 22, 3)
+line = np.linspace(0, 1, 5)
+zeros = np.zeros(6, dtype=int)
+unknown_table = np.full((2, 3), -1)
+identity = np.eye(3)
 
 print("Задание 1")
-print(reshape_rows(values, width))
-print(block(matrix, rows, columns))
-print(column_means(matrix))
+print("hours:", hours)
+print("shape:", hours.shape)
+print("ndim:", hours.ndim)
+print("size:", hours.size)
+print("dtype:", hours.dtype)
 
-hours = np.array([8, 9, 10, 11, 12, 13, 14, 15])
+
+# Задание 2. Индексы и срезы в векторе
 
 print("\nЗадание 2")
 print("Третий элемент:", hours[2])
@@ -49,9 +26,11 @@ print("Элементы с индексами 2-5:", hours[2:6])
 print("Каждый второй элемент:", hours[::2])
 print("Обратный порядок:", hours[::-1])
 
-temperatures = np.array([
-    [12, 14, 13, 15],
-    [11, 13, 16, 17],
+
+# Задание 3. Строки и столбцы таблицы
+
+temperatures = np.array([,
+ ,
     [10, 12, 15, 18]
 ])
 
@@ -68,77 +47,71 @@ print("Центральный фрагмент:")
 print(temperatures[0:2, 1:3])
 
 
+# Задание 4. Прямоугольные срезы
+
 matrix = np.arange(1, 26).reshape(5, 5)
 
 print("\nЗадание 4")
-print("Исходная матрица:")
-print(matrix)
+part1 = matrix[:3, :]
+print("Первые три строки:\n", part1)
+print("shape:", part1.shape)
 
-print("Первые три строки:")
-print(matrix[:3, :])
+part2 = matrix[3:, :]
+print("Последние две строки:\n", part2)
+print("shape:", part2.shape)
 
-print("Последние две строки:")
-print(matrix[3:, :])
+part3 = matrix[:, :2]
+print("Первые два столбца:\n", part3)
+print("shape:", part3.shape)
 
-print("Первые два столбца:")
-print(matrix[:, :2])
+part4 = matrix[1:4, 2:5]
+print("Фрагмент строк 1-3 и столбцов 2-4:\n", part4)
+print("shape:", part4.shape)
 
-print("Фрагмент строк 1-3 и столбцов 2-4:")
-print(matrix[1:4, 2:5])
+part5 = matrix[3:5, 3:5]
+print("Правый нижний блок 2x2:\n", part5)
+print("shape:", part5.shape)
 
-print("Правый нижний блок 2x2:")
-print(matrix[3:5, 3:5])
 
+# Задание 5. Изменение массива с помощью срезов
 
 vector = np.array([10, 20, 30, 40, 50])
-
 vector[1:4] = 0
 
 small_matrix = np.arange(1, 10).reshape(3, 3)
 small_matrix[0, :] = -1
 small_matrix[1, 1] = 9
 
-hours = np.array([8, 9, 10, 11, 12, 13, 14, 15])
-
+# Метод .copy() нужен для создания независимой копии массива в памяти.
+# Простое присваивание (changed_hours = hours) создало бы ссылку на тот же объект,
+# и изменения через срезы испортили бы исходный массив hours.
 changed_hours = hours.copy()
-
 changed_hours[2:5] = 99
 changed_hours[::2] = -1
 
 print("\nЗадание 5")
-print("Исходный массив hours:")
-print(hours)
-
-print("Измененный массив changed_hours:")
-print(changed_hours)
-
-
-matrix = np.arange(1, 26).reshape(5, 5)
+print("Измененный массив changed_hours:", changed_hours)
+print("Исходный массив hours:", hours)
 
 changed_matrix = matrix.copy()
-
 changed_matrix[1, :] = 0
 changed_matrix[:, -1] = -1
 changed_matrix[1:4, 1:4] = 100
 
-print("Исходная матрица:")
-print(matrix)
+print("Измененная матрица:\n", changed_matrix)
+print("Исходная матрица:\n", matrix)
 
-print("Измененная матрица:")
-print(changed_matrix)
 
+# Задание 6. Изменение формы
 
 numbers = np.arange(0, 12)
-
 table = numbers.reshape(3, 4)
 transposed = table.T
 
+# reshape(3, 4) работает, так как общее число элементов совпадает: 3 * 4 = 12.
+# reshape(5, 3) вызовет ошибку ValueError, потому что для таблицы 5x3 нужно 15 элементов,
+# а в массиве numbers их только 12.
 print("\nЗадание 6")
-print("Исходный массив:")
-print(numbers)
-
-print("Массив table:")
-print(table)
-
-print("Транспонированный массив:")
-print(transposed)
+print("Форма numbers:", numbers.shape)
+print("Форма table:", table.shape)
+print("Форма transposed:", transposed.shape)
